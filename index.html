@@ -229,7 +229,6 @@ function dstU(km){return M()?km:km/1.852}
 function flightNo(cs){if(!cs)return"";var m=/^([A-Z]{3})(\d+[A-Z]?)$/.exec(cs);if(m&&AIRLINES[m[1]]&&AIRLINES[m[1]][0])return AIRLINES[m[1]][0]+m[2];return cs}
 function airline(cs){var a=cs&&AIRLINES[cs.slice(0,3)];return a?a[1]:""}
 function typeName(t){return TYPES[t]||t||""}
-function shape(t){if(!t)return"jet";if(HELI.test(t))return"heli";if(TURBOPROP.test(t))return"prop";return"jet"}
 
 /* ================= Data ================= */
 var SOURCES=[
@@ -348,19 +347,45 @@ function renderBoard(){
  var desc=[airline(a.cs),typeName(a.type),a.reg].filter(Boolean).join(", ");
  el.innerHTML='<div class="route"><div class="big">'+flaps(from,P.from)+'<br><span class="place">'+esc(r.fromN||"Origin unknown")+'</span></div><div class="arrow">→</div><div class="big">'+flaps(to,P.to)+'<br><span class="place">'+esc(r.toN||"Destination unknown")+'</span></div></div>'+
   '<div class="row mid" style="margin-top:2.4vh">'+flaps(fn,P.fn)+'<span class="sub">'+esc(desc)+'</span></div>'+
-  '<div id="planeArt">'+art(shape(a.type),a.trk)+'</div>'+
+  '<div id="planeArt">'+art(shape(a.type),a.trk,livery(a.cs))+'</div>'+
   '<div class="stats mid"><div class="stat">'+flaps(alt,P.alt)+'<span class="lbl">'+vs+'</span></div><div class="stat">'+flaps(spd,P.spd)+'</div><div class="stat">'+flaps(dd,P.dd)+'<span class="lbl">away</span></div>'+
   '<div class="compass">'+cardinal(a.trk)+'<svg viewBox="-50 -50 100 100"><circle r="44" fill="none" stroke="#1d1d1f" stroke-width="4"/><text y="-52" text-anchor="middle" font-size="16" font-weight="800">N</text><g transform="rotate('+a.trk.toFixed(0)+')"><path d="M0 -30 L9 10 L0 4 L-9 10Z" fill="#1d1d1f"/></g></svg></div></div>';
  prevB={hex:a.hex,from:from,to:to,fn:fn,alt:alt,spd:spd,dd:dd};
 }
 function cardinal(t){return["N","NE","E","SE","S","SW","W","NW"][Math.round(t/45)%8]}
-function art(kind,trk){
- /* generic side-on silhouettes; flipped to face direction of travel */
- var flip=(trk>180)?"":"";var g="#e9e9ec",s="#c9c9ce",d="#9a9aa0";
- if(kind==="heli")return'<svg viewBox="0 0 600 220"><g><rect x="40" y="38" width="420" height="8" rx="4" fill="'+d+'"/><rect x="246" y="44" width="10" height="26" fill="'+d+'"/><path d="M150 140 Q150 70 260 70 L360 74 Q420 80 430 130 L430 150 Q420 170 380 170 L190 170 Q150 168 150 140Z" fill="'+g+'" stroke="'+s+'" stroke-width="3"/><path d="M170 120 Q175 88 230 86 L240 124Z" fill="#8f97a3"/><path d="M425 120 L560 112 L566 124 L430 146Z" fill="'+g+'" stroke="'+s+'" stroke-width="3"/><path d="M540 112 L556 70 L570 72 L566 124Z" fill="'+g+'" stroke="'+s+'" stroke-width="3"/><rect x="200" y="184" width="200" height="6" rx="3" fill="'+d+'"/><rect x="230" y="168" width="6" height="18" fill="'+d+'"/><rect x="360" y="168" width="6" height="18" fill="'+d+'"/></g></svg>';
- var win="";for(var i=0;i<(kind==="prop"?16:22);i++)win+='<rect x="'+(150+i*(kind==="prop"?20:17))+'" y="122" width="8" height="12" rx="3" fill="#3a3d44"/>';
- if(kind==="prop")return'<svg viewBox="0 0 900 260"><path d="M30 150 Q34 118 110 112 L700 108 Q770 108 800 60 L860 40 L880 44 L850 150 Q840 172 780 176 L120 182 Q40 180 30 150Z" fill="'+g+'" stroke="'+s+'" stroke-width="3"/><path d="M800 60 L860 40 L900 36 L900 48 L860 54Z" fill="'+g+'" stroke="'+s+'" stroke-width="3"/><path d="M70 128 Q90 112 120 114 L118 134 L72 136Z" fill="#3a3d44"/>'+win+'<path d="M300 104 L540 98 L540 110 L300 116Z" fill="'+s+'"/><rect x="330" y="110" width="170" height="30" rx="14" fill="'+g+'" stroke="'+s+'" stroke-width="3"/><rect x="322" y="72" width="8" height="106" rx="4" fill="'+d+'"/><rect x="300" y="182" width="8" height="40" fill="'+d+'"/><circle cx="304" cy="226" r="12" fill="#55585e"/><circle cx="120" cy="214" r="9" fill="#55585e"/><rect x="117" y="180" width="6" height="28" fill="'+d+'"/><rect x="150" y="146" width="34" height="34" rx="3" fill="none" stroke="'+s+'" stroke-width="3"/></svg>';
- return'<svg viewBox="0 0 900 260"><path d="M30 156 Q36 120 120 114 L720 110 Q770 108 800 56 L846 36 L870 40 L860 150 Q850 176 790 180 L120 186 Q40 184 30 156Z" fill="'+g+'" stroke="'+s+'" stroke-width="3"/><path d="M70 132 Q90 116 122 118 L120 138 L74 140Z" fill="#3a3d44"/>'+win+'<path d="M330 164 L560 150 L600 170 L400 178Z" fill="'+s+'"/><rect x="360" y="172" width="120" height="40" rx="18" fill="'+g+'" stroke="'+s+'" stroke-width="3"/><rect x="456" y="176" width="24" height="32" rx="6" fill="'+d+'"/><path d="M760 120 L860 108 L870 120 L770 132Z" fill="'+s+'"/><rect x="420" y="186" width="8" height="36" fill="'+d+'"/><circle cx="424" cy="228" r="12" fill="#55585e"/><circle cx="130" cy="220" r="9" fill="#55585e"/><rect x="127" y="186" width="6" height="28" fill="'+d+'"/><rect x="160" y="150" width="34" height="34" rx="3" fill="none" stroke="'+s+'" stroke-width="3"/><rect x="620" y="150" width="30" height="34" rx="3" fill="none" stroke="'+s+'" stroke-width="3"/></svg>';
+/* Indicative airline colours (tail, stripe, engines, belly). Colours only: no logos or names. */
+var LIVERY={QFA:{t:"#d9001b"},QLK:{t:"#d9001b"},NWK:{t:"#d9001b"},JST:{t:"#ff5f00",e:"#ff5f00",b:"#5a5a5f"},VOZ:{t:"#c8001e",b:"#c8001e"},VAU:{t:"#c8001e",b:"#c8001e"},RXA:{t:"#e4572e",s:"#1f3a68"},UTY:{t:"#123f7a",s:"#8cc63f"},FDA:{t:"#f2a900"},ANZ:{t:"#16161a",e:"#16161a"},SIA:{t:"#16295a",s:"#f0a500"},UAE:{t:"#d71920",s:"#0b7a3e"},QTR:{t:"#5c0632",b:"#5c0632"},ETD:{t:"#b08d57"},CPA:{t:"#00645a",b:"#00645a"},FJI:{t:"#2f6f73",s:"#7a4b2a"},ANG:{t:"#cf1f2e",s:"#f2b705"},ACI:{t:"#2b5fa8"},ANA:{t:"#13448f",c:"#13448f"},JAL:{t:"#d9001b"},DAL:{t:"#0b2d5c",s:"#c8102e"},UAL:{t:"#0a2a6b",b:"#0a2a6b"},AAL:{t:"#8a959e",s:"#c8102e"},ACA:{t:"#16161a",b:"#16161a"},MAS:{t:"#0a3a7d",s:"#d6001c"},THA:{t:"#5b2c83",s:"#d4a21e"},KAL:{t:"#7ab8e0"},EVA:{t:"#0f6b4b",s:"#f29b00"},CES:{t:"#a8172e",s:"#16295a"},CSN:{t:"#2a6cbf",s:"#d9001b"},CCA:{t:"#d9001b"},GIA:{t:"#1d6a96",s:"#2fb3c4"},PAL:{t:"#1d3f8f",s:"#d9001b"},VJC:{t:"#e2001a",b:"#ffd200"},HVN:{t:"#1d6f86",s:"#d4a21e"},AXM:{t:"#e2001a",b:"#e2001a"},TGW:{t:"#ffd200",s:"#16161a"},UPS:{t:"#4b2f1e",s:"#ffb500",b:"#4b2f1e"},FDX:{t:"#4d148c",s:"#ff6600"},RFD:{t:"#c8102e",b:"#c8102e"},TFX:{t:"#1d3f8f"}};
+var WIDE=/^(A30|A310|A33|A34|A35|A38|B74|B76|B77|B78|MD11|C17|A400|IL7)/;
+var REAR=/^(F70|F100|B712|CRJ|E13|E14|GLF|GLEX|CL6|CL3|C56X|C68A|C25|C5|LJ|FA[0-9]|MD8|DC9|E55|E50|PC24|HDJT)/;
+function shape(t){if(!t)return"jet";if(HELI.test(t))return"heli";if(TURBOPROP.test(t))return"prop";if(WIDE.test(t))return"wide";if(REAR.test(t))return"rear";return"jet"}
+function livery(cs){return(cs&&LIVERY[cs.slice(0,3)])||{}}
+var artN=0;
+function art(kind,trk,L){
+ L=L||{};var g="#e9e9ec",s="#c9c9ce",d="#9a9aa0",id="cp"+(++artN),tl=L.t||s,en=L.e||g;
+ if(kind==="heli")return'<svg viewBox="0 0 600 220"><rect x="40" y="38" width="420" height="8" rx="4" fill="'+d+'"/><rect x="246" y="44" width="10" height="26" fill="'+d+'"/><path d="M150 140 Q150 70 260 70 L360 74 Q420 80 430 130 L430 150 Q420 170 380 170 L190 170 Q150 168 150 140Z" fill="'+(L.t||g)+'" stroke="'+s+'" stroke-width="3"/><path d="M170 120 Q175 88 230 86 L240 124Z" fill="#8f97a3"/><path d="M425 120 L560 112 L566 124 L430 146Z" fill="'+g+'" stroke="'+s+'" stroke-width="3"/><path d="M540 112 L556 70 L570 72 L566 124Z" fill="'+(L.s||g)+'" stroke="'+s+'" stroke-width="3"/><rect x="200" y="184" width="200" height="6" rx="3" fill="'+d+'"/><rect x="230" y="168" width="6" height="18" fill="'+d+'"/><rect x="360" y="168" width="6" height="18" fill="'+d+'"/></svg>';
+ var wide=kind==="wide",n=kind==="prop"?16:wide?30:22,sp=kind==="prop"?20:wide?16:17,win="";
+ for(var i=0;i<n;i++)win+='<rect x="'+(150+i*sp)+'" y="122" width="8" height="12" rx="3" fill="#3a3d44"/>';
+ if(kind==="prop"){
+  var fp="M30 150 Q34 118 110 112 L700 108 Q770 108 800 60 L860 40 L880 44 L850 150 Q840 172 780 176 L120 182 Q40 180 30 150Z";
+  return'<svg viewBox="0 0 900 260"><defs><clipPath id="'+id+'"><path d="'+fp+'"/></clipPath></defs><path d="'+fp+'" fill="'+g+'"/>'+
+  '<g clip-path="url(#'+id+')">'+(L.b?'<rect x="0" y="160" width="900" height="40" fill="'+L.b+'"/>':'')+(L.c?'<rect x="0" y="140" width="900" height="6" fill="'+L.c+'"/>':'')+
+  '<path d="M735 110 Q775 104 800 60 L860 40 L880 44 L856 150 L760 150Z" fill="'+tl+'"/>'+(L.s?'<path d="M790 108 L848 44 L862 42 L806 108Z" fill="'+L.s+'"/>':'')+'</g>'+
+  '<path d="'+fp+'" fill="none" stroke="'+s+'" stroke-width="3"/><path d="M800 60 L860 40 L900 36 L900 48 L860 54Z" fill="'+(L.t||g)+'" stroke="'+s+'" stroke-width="3"/><path d="M70 128 Q90 112 120 114 L118 134 L72 136Z" fill="#3a3d44"/>'+win+
+  '<path d="M300 104 L540 98 L540 110 L300 116Z" fill="'+s+'"/><rect x="330" y="110" width="170" height="30" rx="14" fill="'+en+'" stroke="'+s+'" stroke-width="3"/><rect x="322" y="72" width="8" height="106" rx="4" fill="'+d+'"/><rect x="300" y="182" width="8" height="40" fill="'+d+'"/><circle cx="304" cy="226" r="12" fill="#55585e"/><circle cx="120" cy="214" r="9" fill="#55585e"/><rect x="117" y="180" width="6" height="28" fill="'+d+'"/><rect x="150" y="146" width="34" height="34" rx="3" fill="none" stroke="'+s+'" stroke-width="3"/></svg>';
+ }
+ var fp2="M30 156 Q36 120 120 114 L720 110 Q770 108 800 56 L846 36 L870 40 L860 150 Q850 176 790 180 L120 186 Q40 184 30 156Z";
+ var tf=wide?' transform="translate(0 150) scale(1 1.2) translate(0 -150)"':"";
+ var eng=kind==="rear"?'<path d="M690 128 L700 140 L720 140 L712 128Z" fill="'+d+'"/><rect x="630" y="106" width="120" height="30" rx="14" fill="'+en+'" stroke="'+s+'" stroke-width="3"/><rect x="726" y="109" width="18" height="24" rx="5" fill="'+d+'"/>'
+   :wide?'<rect x="340" y="176" width="150" height="50" rx="22" fill="'+en+'" stroke="'+s+'" stroke-width="3"/><rect x="460" y="181" width="26" height="40" rx="8" fill="'+d+'"/>'
+   :'<rect x="360" y="172" width="120" height="40" rx="18" fill="'+en+'" stroke="'+s+'" stroke-width="3"/><rect x="456" y="176" width="24" height="32" rx="6" fill="'+d+'"/>';
+ var stab=kind==="rear"?'<path d="M836 40 L900 32 L900 44 L846 50Z" fill="'+(L.t||s)+'" stroke="'+s+'" stroke-width="2"/>':'<path d="M772 140 L866 128 L874 138 L782 150Z" fill="'+s+'"/>';
+ return'<svg viewBox="0 0 900 270"><defs><clipPath id="'+id+'"><path d="'+fp2+'"/></clipPath></defs><g'+tf+'><path d="'+fp2+'" fill="'+g+'"/>'+
+  '<g clip-path="url(#'+id+')">'+(L.b?'<rect x="0" y="166" width="900" height="40" fill="'+L.b+'"/>':'')+(L.c?'<rect x="0" y="142" width="900" height="6" fill="'+L.c+'"/>':'')+
+  '<path d="M738 112 L800 56 L846 36 L870 40 L862 150 L770 150Z" fill="'+tl+'"/>'+(L.s?'<path d="M780 112 L840 40 L856 40 L798 112Z" fill="'+L.s+'"/>':'')+'</g>'+
+  '<path d="'+fp2+'" fill="none" stroke="'+s+'" stroke-width="3"/><path d="M70 132 Q90 116 122 118 L120 138 L74 140Z" fill="#3a3d44"/>'+win+
+  '<rect x="160" y="150" width="34" height="34" rx="3" fill="none" stroke="'+s+'" stroke-width="3"/><rect x="620" y="150" width="30" height="34" rx="3" fill="none" stroke="'+s+'" stroke-width="3"/></g>'+
+  '<path d="M330 '+(wide?170:164)+' L560 150 L600 170 L400 '+(wide?184:178)+'Z" fill="'+s+'"/>'+eng+stab+
+  '<rect x="420" y="'+(wide?196:186)+'" width="8" height="'+(wide?38:36)+'" fill="'+d+'"/><circle cx="424" cy="'+(wide?238:228)+'" r="12" fill="#55585e"/><circle cx="130" cy="'+(wide?232:220)+'" r="9" fill="#55585e"/><rect x="127" y="186" width="6" height="'+(wide?40:28)+'" fill="'+d+'"/></svg>';
 }
 function renderList(){
  $("lClock").textContent=S.homeName.toUpperCase()+" · "+clock();
