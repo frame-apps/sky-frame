@@ -265,7 +265,7 @@ function fetchArea(lat,lon,km){
  return go();
 }
 function norm(list,lat,lon){
- var out=[];for(var i=0;i<list.length;i++){var a=list[i];if(a.lat==null||a.lon==null)continue;
+ var out=[];for(var i=0;i<list.length;i++){var a=list[i];if(a.lat==null||a.lon==null)continue;if(/^(TWR|GND|SERV|EMER|BALL)$/.test(a.t||""))continue;
   var gnd=a.alt_baro==="ground";var alt=gnd?0:(typeof a.alt_baro==="number"?a.alt_baro:(a.alt_geom||0));
   out.push({hex:a.hex,cs:(a.flight||"").trim(),reg:a.r||"",type:a.t||"",lat:a.lat,lon:a.lon,alt:alt,gnd:gnd||(alt<75&&(a.gs||0)<60),
    gs:a.gs||0,trk:a.track!=null?a.track:(a.true_heading||0),vr:a.baro_rate!=null?a.baro_rate:(a.geom_rate||0),
