@@ -39,6 +39,8 @@ body{font-family:Inter,Roboto,Arial,sans-serif}
 .sub{font-size:3vh;margin-left:2vh;color:#222}
 #planeArt{height:30vh;margin:2vh 0 1vh;display:flex;align-items:center}
 #planeArt svg{height:100%;width:auto;max-width:72vw}
+#planeArt{position:relative}#planeArt img.photo{height:100%;width:auto;max-width:72vw;object-fit:contain;border-radius:1vh;display:block}
+.credit{position:absolute;left:1vh;bottom:.6vh;font-size:1.6vh;color:#fff;background:rgba(0,0,0,.45);padding:.2vh .8vh;border-radius:.6vh}
 .stats{position:absolute;left:3vw;right:3vw;bottom:3.6vh;display:flex;align-items:center;justify-content:space-between}
 .stat{display:flex;align-items:center}
 .stat .lbl{font-size:2.6vh;color:#777;margin-left:1.4vh}
@@ -335,6 +337,15 @@ function diag(){
 /* ================= Rendering ================= */
 function flaps(str,old){var h="";for(var i=0;i<str.length;i++){var c=str.charAt(i);h+='<span class="flap'+(old&&old.charAt(i)!==c?" flip":"")+'">'+esc(c===" "?"\u00a0":c)+"</span>"}return'<span class="flaps">'+h+"</span>"}
 var prevB={};
+/* Real photo of the exact aircraft (via adsbdb, which links photos from airport-data.com). Falls back to the drawing. */
+var PHOTOS={},photoEls={};
+function photoFor(a){if(DEMO||!a.hex)return null;var p=PHOTOS[a.hex];
+ if(p===undefined){PHOTOS[a.hex]=null;getJSON("https://api.adsbdb.com/v0/aircraft/"+encodeURIComponent(a.hex)).then(function(j){var ac=j&&j.response&&j.response.aircraft;PHOTOS[a.hex]=(ac&&(ac.url_photo||ac.url_photo_thumbnail))||"";if(PHOTOS[a.hex])render()}).catch(function(){PHOTOS[a.hex]=""});return null}
+ return p||null}
+function showPhoto(a){var url=photoFor(a),pa=$("planeArt");if(!url||!pa)return;var im=photoEls[a.hex];
+ if(!im){var k=Object.keys(photoEls);if(k.length>20)delete photoEls[k[0]];im=new Image();im.className="photo";im.alt="";im.referrerPolicy="no-referrer";
+  im.onerror=function(){PHOTOS[a.hex]="";delete photoEls[a.hex];render()};im.onload=function(){render()};im.src=url;photoEls[a.hex]=im}
+ if(!im.complete||!im.naturalWidth)return;pa.innerHTML="";pa.appendChild(im);var c=document.createElement("span");c.className="credit";c.textContent="Photo: airport-data.com";pa.appendChild(c)}
 function pickFeature(){var best=null;for(var i=0;i<HOME.length;i++){var a=HOME[i];if(a.gnd||!a.cs)continue;if(!best)best=a;if(routeOf(a.cs)){if(a.d<best.d*1.6)best=a;break}}return best}
 function renderBoard(){
  $("bTitle").textContent="The sky over "+S.homeName;$("bClock").textContent="Live "+clock();
@@ -350,7 +361,7 @@ function renderBoard(){
   '<div id="planeArt">'+art(shape(a.type),a.trk,livery(a.cs))+'</div>'+
   '<div class="stats mid"><div class="stat">'+flaps(alt,P.alt)+'<span class="lbl">'+vs+'</span></div><div class="stat">'+flaps(spd,P.spd)+'</div><div class="stat">'+flaps(dd,P.dd)+'<span class="lbl">away</span></div>'+
   '<div class="compass">'+cardinal(a.trk)+'<svg viewBox="-50 -50 100 100"><circle r="44" fill="none" stroke="#1d1d1f" stroke-width="4"/><text y="-52" text-anchor="middle" font-size="16" font-weight="800">N</text><g transform="rotate('+a.trk.toFixed(0)+')"><path d="M0 -30 L9 10 L0 4 L-9 10Z" fill="#1d1d1f"/></g></svg></div></div>';
- prevB={hex:a.hex,from:from,to:to,fn:fn,alt:alt,spd:spd,dd:dd};
+ showPhoto(a);prevB={hex:a.hex,from:from,to:to,fn:fn,alt:alt,spd:spd,dd:dd};
 }
 function cardinal(t){return["N","NE","E","SE","S","SW","W","NW"][Math.round(t/45)%8]}
 /* Indicative airline colours (tail, stripe, engines, belly). Colours only: no logos or names. */
