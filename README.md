@@ -16,7 +16,7 @@ Tap the left or right side of the screen to change view, and tap the gear for se
 | `index.html` (the app) | GitHub Pages | Publishes automatically on every push to `main` |
 | `worker/worker.js` (data relay) | Cloudflare Worker `skyframe` | Rarely needs changing; paste it into the Worker editor if it does |
 
-The tablet opens the Worker address. The Worker serves the latest `index.html` from GitHub Pages (cached for 5 minutes) and relays live data, because the flight services don't allow web pages to read their data directly.
+The tablet opens the Worker address and reloads itself around 3am each night, so anything pushed here reaches it by the next morning. The Worker serves the latest `index.html` from GitHub Pages (cached for 5 minutes) and relays live data, because the flight services don't allow web pages to read their data directly.
 
 ## Data sources
 

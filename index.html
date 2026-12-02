@@ -462,6 +462,8 @@ $("sFull").onclick=function(){var d=document.documentElement,f=d.requestFullscre
 
 setInterval(function(){var c=clock();["bClock","lClock","rClock","wClock"].forEach(function(id){var e=$(id);if(e)e.textContent=e.textContent.replace(/\d\d:\d\d/,c)})},10000);
 poll();setInterval(poll,DEMO?8000:10000);resetRotate();render();
+/* Self-update: reload once a night (around 3am) to pick up new versions pushed to GitHub. */
+var started=Date.now();setInterval(function(){var d=new Date();if(d.getHours()===3&&Date.now()-started>2*3600e3&&navigator.onLine)location.reload()},10*60*1000);
 })();
 </script>
 </body>
