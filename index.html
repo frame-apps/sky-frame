@@ -90,6 +90,31 @@ td.fl{color:#e3b23c;font-weight:600;font-size:4vh}
 #dots b.on{background:#e3b23c}
 #gear{position:fixed;top:1vh;right:1vw;z-index:6;width:6vh;height:6vh;border:0;background:rgba(0,0,0,.35);color:#fff;border-radius:50%;font-size:3.4vh;opacity:0;transition:opacity .4s}
 body.awake #gear{opacity:1}
+#helpBtn{position:fixed;top:1vh;right:calc(2vw + 6vh);z-index:6;width:6vh;height:6vh;border:0;background:rgba(0,0,0,.35);color:#fff;border-radius:50%;font-size:3.2vh;font-weight:800;opacity:0;transition:opacity .4s}
+body.awake #helpBtn{opacity:1}
+/* ===== help pop-up ===== */
+#help{position:fixed;top:0;left:0;right:0;bottom:0;background:#21201c;z-index:12;display:none;overflow:auto;-webkit-user-select:text;user-select:text}
+#help.on{display:block}
+.hbox{max-width:1040px;margin:0 auto;padding:0 28px 28px;color:#ece8dc;font-family:Inter,Roboto,Arial,sans-serif}
+.hhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:22px 0 14px;margin-bottom:6px;background:linear-gradient(180deg,#21201c 80%,rgba(33,32,28,0))}
+.hkick{font-family:"Archivo Black",Impact,sans-serif;letter-spacing:.2em;color:#e3b23c;font-size:13px}
+.hhead h2{font-size:32px;font-weight:800;margin:2px 0 0}
+.hhead button{font-size:15px;font-weight:600;padding:10px 22px;border-radius:99px;border:0;background:#e3b23c;color:#21201c;min-height:44px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-gap:14px}
+.hgrid section{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:16px 18px}
+.hgrid h3{margin:0 0 8px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#e3b23c}
+.hgrid p{margin:0 0 9px;font-size:14.5px;line-height:1.55;color:#d6d2c6}
+.hgrid p:last-child{margin-bottom:0}
+.hsym{list-style:none;margin:0;padding:0}
+.hsym li{display:flex;align-items:center;padding:6px 0;font-size:14px;color:#d6d2c6;border-top:1px solid rgba(255,255,255,.08)}
+.hsym li:first-child{border-top:0}
+.hsym li>span:first-child{flex:none;min-width:84px;margin-right:10px;text-align:center}
+.hk{display:inline-block;font-weight:700;font-size:13px;padding:2px 9px;border-radius:6px;background:rgba(255,255,255,.09);color:#f1ede4}
+.hf{display:inline-block;background:#252528;color:#f4f1ea;font-weight:800;font-size:13px;padding:1px 5px;border-radius:3px;margin-right:1px}
+.hsw{display:inline-block;width:14px;height:14px;border:2px solid #f1ede4;vertical-align:-2px;margin-right:6px}
+.hbtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-weight:700;font-size:14px}
+.hsym li>.hbtn:first-child{min-width:30px}
+@media (max-width:700px){.hbox{padding:0 14px 30px}.hhead h2{font-size:26px}.hgrid{grid-template-columns:minmax(0,1fr)}}
 #status{position:fixed;left:50%;top:1vh;transform:translateX(-50%);background:#b3261e;color:#fff;padding:.8vh 2vh;border-radius:2vh;font-size:2.2vh;z-index:7;display:none;cursor:pointer}
 #diag{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(10,10,8,.82);z-index:11;display:none;overflow:auto}#diag.on{display:block}
 #settings{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(10,10,8,.82);z-index:10;display:none;overflow:auto;-webkit-user-select:text;user-select:text}
@@ -139,6 +164,58 @@ body.awake #gear{opacity:1}
 
 <div id="dots"></div>
 <button id="gear" aria-label="Settings">⚙</button>
+<button id="helpBtn" aria-label="How to use">?</button>
+<div id="help"><div class="hbox">
+ <div class="hhead"><div><div class="hkick">SKY FRAME</div><h2>How to use</h2></div><button id="helpClose" type="button">Done</button></div>
+ <div class="hgrid">
+  <section><h3>The four views</h3>
+   <p><span class="hk">Board</span> The nearest flight with a known route, in split-flap tiles: from → to, flight number, airline, aircraft and registration, then height, speed, distance and heading.</p>
+   <p><span class="hk">Overhead</span> The closest aircraft as a list, nearest first.</p>
+   <p><span class="hk">Radar</span> Everything around your home location. Rings mark distance; you're the house in the middle.</p>
+   <p><span class="hk">Runway</span> What's happening at your chosen airport: landing, taking off, taxiing and parked.</p>
+  </section>
+  <section><h3>Moving around</h3>
+   <p><b>Tap the right third</b> of the screen for the next view, <b>the left third</b> to go back. The dots at the bottom show which view you're on.</p>
+   <p>Views change by themselves every 30 seconds; change or turn that off in <span class="hbtn">⚙</span>.</p>
+   <p>Tap anywhere to show the <span class="hbtn">?</span> and <span class="hbtn">⚙</span> buttons; they fade after a few seconds.</p>
+  </section>
+  <section><h3>Reading the Board</h3>
+   <ul class="hsym">
+    <li><span><span class="hf">B</span><span class="hf">N</span><span class="hf">E</span></span> airport codes (dashes if the route isn't known)</li>
+    <li><span><span class="hk">QF624</span></span> flight number, or the call sign if there's no match (e.g. QantasLink's QLK…)</li>
+    <li><span>Picture</span> a photo of that exact aircraft when one exists, otherwise a drawing in the airline's colours</li>
+    <li><span>Compass</span> the direction the aircraft is heading</li>
+   </ul>
+  </section>
+  <section><h3>Radar and Runway symbols</h3>
+   <ul class="hsym">
+    <li><span><svg width="44" height="20" viewBox="0 0 44 20"><line x1="8" y1="10" x2="34" y2="10" stroke="#3f8a60" stroke-width="5" stroke-linecap="round"/><circle cx="8" cy="10" r="6" fill="#2f6b4a" stroke="#eeeae0" stroke-width="2"/></svg></span> aircraft; the tail trails behind it, longer means faster</li>
+    <li><span><span class="hsw" style="background:#24529e"></span>Landing</span> descending towards the airport</li>
+    <li><span><span class="hsw" style="background:#c8102e"></span>Roll</span> on the runway taking off or landing</li>
+    <li><span><span class="hsw" style="background:#b7891f"></span>Airborne</span> just departed or flying past</li>
+    <li><span><span class="hsw" style="background:#2f6b4a"></span>Taxiing</span> moving on the ground</li>
+    <li><span><span class="hsw" style="background:#1d1c19"></span>Parked</span> at the gate</li>
+    <li><span>↘ ↗</span> descending or climbing</li>
+    <li><span><span class="hk">GND</span></span> on the ground</li>
+   </ul>
+  </section>
+  <section><h3>Settings</h3>
+   <ul class="hsym">
+    <li><span class="hbtn">⚙</span> home location, airport, radar range, view timer, units and which views to show</li>
+    <li><span class="hbtn">?</span> this help</li>
+   </ul>
+   <p style="margin-top:9px">Use <b>Use this tablet's location</b> for home, pick an airport from the list, and <b>Full screen + keep awake</b> once after opening. Settings are saved on the tablet.</p>
+  </section>
+  <section><h3>Where the data comes from</h3>
+   <p>Positions come live from free community receiver networks (airplanes.live, falling back to adsb.lol and adsb.fi) and refresh every <b>10 seconds</b>. Routes come from adsb.lol and adsbdb; photos from airport-data.com.</p>
+   <p>Coverage depends on volunteers' receivers, so small aircraft, routes or photos can be missing or wrong. Not for navigation.</p>
+  </section>
+  <section><h3>On the tablet</h3>
+   <p>Open the page in <b>Fully Kiosk Browser</b>, turn on <i>Keep screen on</i> and <i>Launch on boot</i>.</p>
+   <p>It reloads itself around <b>3 am</b> to pick up new versions. If a red banner appears, tap it to see what's failing.</p>
+  </section>
+ </div>
+</div></div>
 <div id="status"></div>
 <div id="diag"><div class="panel"><h2>Connection details</h2><p class="note">Take a photo of this screen if you need help fixing it.</p><pre id="dInfo" style="white-space:pre-wrap;font-size:14px;line-height:1.5;background:#fff;border:1px solid #d6d1c4;border-radius:8px;padding:12px"></pre><div class="btns"><div><button class="btn" id="dRetry" type="button">Try again now</button><button class="btn ghost" id="dClose" type="button">Close</button></div></div></div></div>
 
@@ -494,9 +571,9 @@ function render(){var act=active();if(!act.length)act=[VIEWS[0]];cur=cur%act.len
 function step(d){var n=active().length||1;cur=(cur+d+n)%n;prevB={};render();resetRotate()}
 var rotT;function resetRotate(){clearInterval(rotT);if(+S.rotate>0)rotT=setInterval(function(){step(1)},Math.max(5,+S.rotate)*1000)}
 var wakeT;document.addEventListener("click",function(e){
- if($("settings").className.indexOf("on")>-1)return;document.body.className="awake";clearTimeout(wakeT);wakeT=setTimeout(function(){document.body.className=""},4000);
- if(e.target.id==="gear")return openSettings();if(e.target.id==="status")return diag();if($("diag").className==="on")return;var w=window.innerWidth;if(e.clientX<w/3)step(-1);else if(e.clientX>w*2/3)step(1);keepAwake()});
-document.addEventListener("keydown",function(e){if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
+ if($("settings").className.indexOf("on")>-1)return;if($("help").className==="on"){if(e.target.id==="help"||e.target.id==="helpClose")$("help").className="";return}document.body.className="awake";clearTimeout(wakeT);wakeT=setTimeout(function(){document.body.className=""},4000);
+ if(e.target.id==="helpBtn"){$("help").className="on";$("help").scrollTop=0;return}if(e.target.id==="gear")return openSettings();if(e.target.id==="status")return diag();if($("diag").className==="on")return;var w=window.innerWidth;if(e.clientX<w/3)step(-1);else if(e.clientX>w*2/3)step(1);keepAwake()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("help").className="";if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
 
 var lock=null;function keepAwake(){try{if(navigator.wakeLock&&!lock)navigator.wakeLock.request("screen").then(function(l){lock=l;l.addEventListener("release",function(){lock=null})}).catch(function(){})}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)keepAwake()});
