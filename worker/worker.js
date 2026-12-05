@@ -5,7 +5,7 @@
 //             community services, adding the browser permission header they lack.
 // Deploy once by pasting this file into the Cloudflare Worker editor.
 
-const PAGE_URL = "https://liampwylie-wq.github.io/sky-frame/";
+const PAGE_URL = "https://frame-apps.github.io/sky-frame/";
 const ALLOWED = ["api.airplanes.live", "api.adsb.lol", "opendata.adsb.fi", "api.adsbdb.com"];
 
 function cors(extra) {
