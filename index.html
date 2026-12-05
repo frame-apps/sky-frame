@@ -38,7 +38,7 @@ body{font-family:Inter,Roboto,Arial,sans-serif}
 .route>div{min-width:0}
 .sub{font-size:3vh;margin-left:2vh;color:#222}
 #planeArt{height:30vh;margin:2vh 0 1vh;display:flex;align-items:center}
-#planeArt svg{height:100%;width:auto;max-width:72vw}
+#planeArt svg{height:100%;width:auto;max-width:92vw}
 #planeArt{position:relative}#planeArt img.photo{height:100%;width:auto;max-width:72vw;object-fit:contain;border-radius:1vh;display:block}
 .credit{position:absolute;left:1vh;bottom:.6vh;font-size:1.6vh;color:#fff;background:rgba(0,0,0,.45);padding:.2vh .8vh;border-radius:.6vh}
 .stats{position:absolute;left:3vw;right:3vw;bottom:3.6vh;display:flex;align-items:center;justify-content:space-between}
@@ -372,31 +372,59 @@ function shape(t){if(!t)return"jet";if(HELI.test(t))return"heli";if(TURBOPROP.te
 function livery(cs){return(cs&&LIVERY[cs.slice(0,3)])||{}}
 var artN=0;
 function art(kind,trk,L){
- L=L||{};var g="#e9e9ec",s="#c9c9ce",d="#9a9aa0",id="cp"+(++artN),tl=L.t||s,en=L.e||g;
+ L=L||{};var g="#e9e9ec",s="#c9c9ce",d="#9a9aa0",k="#3a3d44",w="#55585e",id="cp"+(++artN),tl=L.t||s,en=L.e||g;
+ function f(n){return Math.round(n*10)/10}
+ function P(pts){return"M"+pts.map(function(p){return f(p[0])+" "+f(p[1])}).join(" L")+"Z"}
  if(kind==="heli")return'<svg viewBox="0 0 600 220"><rect x="40" y="38" width="420" height="8" rx="4" fill="'+d+'"/><rect x="246" y="44" width="10" height="26" fill="'+d+'"/><path d="M150 140 Q150 70 260 70 L360 74 Q420 80 430 130 L430 150 Q420 170 380 170 L190 170 Q150 168 150 140Z" fill="'+(L.t||g)+'" stroke="'+s+'" stroke-width="3"/><path d="M170 120 Q175 88 230 86 L240 124Z" fill="#8f97a3"/><path d="M425 120 L560 112 L566 124 L430 146Z" fill="'+g+'" stroke="'+s+'" stroke-width="3"/><path d="M540 112 L556 70 L570 72 L566 124Z" fill="'+(L.s||g)+'" stroke="'+s+'" stroke-width="3"/><rect x="200" y="184" width="200" height="6" rx="3" fill="'+d+'"/><rect x="230" y="168" width="6" height="18" fill="'+d+'"/><rect x="360" y="168" width="6" height="18" fill="'+d+'"/></svg>';
- var wide=kind==="wide",n=kind==="prop"?16:wide?30:22,sp=kind==="prop"?20:wide?16:17,win="";
- for(var i=0;i<n;i++)win+='<rect x="'+(150+i*sp)+'" y="122" width="8" height="12" rx="3" fill="#3a3d44"/>';
+ /* Real-world proportions: fuselage length / diameter, wing position, tail height (in diameters). */
+ var C={jet:{r:10.5,wx:.37,ch:.17,fin:1.55,win:[.16,.80],eng:.5},wide:{r:11,wx:.38,ch:.16,fin:1.45,win:[.14,.82],eng:.62},
+        rear:{r:9.4,wx:.41,ch:.16,fin:1.6,win:[.15,.67],eng:.45},prop:{r:12,wx:.42,ch:.11,fin:1.85,win:[.15,.80],eng:.42}}[kind]||{r:10.5,wx:.37,ch:.17,fin:1.55,win:[.16,.80],eng:.5};
+ var x0=40,Ln=900,D=Ln/C.r,top=14+D*(C.fin+.25),cy=top+D/2,yt=cy-D/2,yb=cy+D/2,X=function(t){return x0+t*Ln};
+ var H=f(cy+D*1.15+14),xw=X(C.wx),cw=C.ch*Ln;
+ var fus="M"+f(x0)+" "+f(cy+.08*D)+" C"+f(x0)+" "+f(yt+.12*D)+" "+f(X(.045))+" "+f(yt)+" "+f(X(.13))+" "+f(yt)+
+   " L"+f(X(.96))+" "+f(yt+.04*D)+" L"+f(X(1))+" "+f(yt+.28*D)+" L"+f(X(1))+" "+f(yt+.42*D)+" L"+f(X(.70))+" "+f(yb)+
+   " L"+f(X(.12))+" "+f(yb)+" C"+f(X(.03))+" "+f(yb)+" "+f(x0)+" "+f(cy+.38*D)+" "+f(x0)+" "+f(cy+.08*D)+"Z";
+ var o='<svg viewBox="0 0 '+(x0*2+Ln)+' '+H+'"><defs><clipPath id="'+id+'"><path d="'+fus+'"/></clipPath></defs>';
+ /* far-side wing (behind fuselage) for low-wing jets */
+ if(kind!=="prop")o+='<path d="'+P([[xw+cw*.1,cy+.05*D],[xw+cw*.55+.22*Ln*.55,cy-.42*D],[xw+cw*.75+.22*Ln*.55,cy-.42*D],[xw+cw,cy+.1*D]])+'" fill="'+d+'"/>';
+ /* fin */
+ var fin=kind==="prop"?[[X(.80),yt+.06*D],[X(.915),yt-C.fin*D],[X(.975),yt-C.fin*D],[X(.99),yt+.15*D]]:[[X(.78),yt+.06*D],[X(.915),yt-C.fin*D],[X(.975),yt-C.fin*D],[X(.99),yt+.15*D]];
+ o+='<path d="'+P(fin)+'" fill="'+tl+'" stroke="'+s+'" stroke-width="2"/>';
+ if(L.s)o+='<path d="'+P([[X(.84),yt],[X(.93),yt-C.fin*D*.9],[X(.945),yt-C.fin*D*.9],[X(.86),yt]])+'" fill="'+L.s+'"/>';
+ /* fuselage + livery bands */
+ o+='<path d="'+fus+'" fill="'+g+'"/><g clip-path="url(#'+id+')">'+(L.b?'<rect x="0" y="'+f(cy+.22*D)+'" width="1000" height="'+f(D)+'" fill="'+L.b+'"/>':'')+
+   (L.c?'<rect x="0" y="'+f(cy-.36*D)+'" width="1000" height="'+f(.07*D)+'" fill="'+L.c+'"/>':'')+'</g><path d="'+fus+'" fill="none" stroke="'+s+'" stroke-width="2.5"/>';
+ /* cockpit, windows, doors */
+ o+='<path d="'+P([[X(.035),cy-.08*D],[X(.06),yt+.2*D],[X(.085),yt+.2*D],[X(.085),cy-.08*D]])+'" fill="'+k+'"/>';
+ var pitch=D*(kind==="wide"?.16:.2),ww=D*(kind==="wide"?.07:.085),wh=D*(kind==="wide"?.11:.15),wy=cy-.24*D;
+ for(var x=X(C.win[0]);x<X(C.win[1]);x+=pitch)o+='<rect x="'+f(x)+'" y="'+f(wy)+'" width="'+f(ww)+'" height="'+f(wh)+'" rx="'+f(ww/2)+'" fill="'+k+'"/>';
+ [X(C.win[0])-.04*Ln,X(C.win[1])+.01*Ln].forEach(function(dx){o+='<rect x="'+f(dx)+'" y="'+f(yt+.14*D)+'" width="'+f(.24*D)+'" height="'+f(.62*D)+'" rx="'+f(.05*D)+'" fill="none" stroke="'+s+'" stroke-width="2"/>'});
+ /* tailplane */
+ if(kind==="prop"||kind==="rear")o+='<path d="'+P([[X(.885),yt-C.fin*D+.02*D],[X(.995),yt-C.fin*D-.06*D],[X(1.01),yt-C.fin*D+.06*D],[X(.9),yt-C.fin*D+.14*D]])+'" fill="'+(L.t||s)+'" stroke="'+s+'" stroke-width="2"/>';
+ else o+='<path d="'+P([[X(.86),cy+.02*D],[X(.955),cy-.3*D],[X(.99),cy-.3*D],[X(.93),cy+.12*D]])+'" fill="'+d+'"/>';
+ var gx;
  if(kind==="prop"){
-  var fp="M30 150 Q34 118 110 112 L700 108 Q770 108 800 60 L860 40 L880 44 L850 150 Q840 172 780 176 L120 182 Q40 180 30 150Z";
-  return'<svg viewBox="0 0 900 260"><defs><clipPath id="'+id+'"><path d="'+fp+'"/></clipPath></defs><path d="'+fp+'" fill="'+g+'"/>'+
-  '<g clip-path="url(#'+id+')">'+(L.b?'<rect x="0" y="160" width="900" height="40" fill="'+L.b+'"/>':'')+(L.c?'<rect x="0" y="140" width="900" height="6" fill="'+L.c+'"/>':'')+
-  '<path d="M735 110 Q775 104 800 60 L860 40 L880 44 L856 150 L760 150Z" fill="'+tl+'"/>'+(L.s?'<path d="M790 108 L848 44 L862 42 L806 108Z" fill="'+L.s+'"/>':'')+'</g>'+
-  '<path d="'+fp+'" fill="none" stroke="'+s+'" stroke-width="3"/><path d="M800 60 L860 40 L900 36 L900 48 L860 54Z" fill="'+(L.t||g)+'" stroke="'+s+'" stroke-width="3"/><path d="M70 128 Q90 112 120 114 L118 134 L72 136Z" fill="#3a3d44"/>'+win+
-  '<path d="M300 104 L540 98 L540 110 L300 116Z" fill="'+s+'"/><rect x="330" y="110" width="170" height="30" rx="14" fill="'+en+'" stroke="'+s+'" stroke-width="3"/><rect x="322" y="72" width="8" height="106" rx="4" fill="'+d+'"/><rect x="300" y="182" width="8" height="40" fill="'+d+'"/><circle cx="304" cy="226" r="12" fill="#55585e"/><circle cx="120" cy="214" r="9" fill="#55585e"/><rect x="117" y="180" width="6" height="28" fill="'+d+'"/><rect x="150" y="146" width="34" height="34" rx="3" fill="none" stroke="'+s+'" stroke-width="3"/></svg>';
+  /* high wing on top, nacelle hanging below it with the propeller at its front; main gear from the nacelle */
+  o+='<path d="'+P([[xw,yt-.06*D],[xw+cw,yt-.02*D],[xw+cw,yt+.1*D],[xw,yt+.08*D]])+'" fill="'+s+'" stroke="'+d+'" stroke-width="1.5"/>';
+  var nx=xw-.09*Ln,nl=.24*Ln,ny=yt-.02*D,nh=C.eng*D*1.6;
+  o+='<path d="M'+f(nx)+' '+f(ny+nh*.45)+' Q'+f(nx)+' '+f(ny)+' '+f(nx+.05*Ln)+' '+f(ny)+' L'+f(nx+nl)+' '+f(ny+.05*D)+' L'+f(nx+nl*.82)+' '+f(ny+nh)+' L'+f(nx+.05*Ln)+' '+f(ny+nh)+' Q'+f(nx)+' '+f(ny+nh)+' '+f(nx)+' '+f(ny+nh*.55)+'Z" fill="'+en+'" stroke="'+s+'" stroke-width="2"/>';
+  o+='<ellipse cx="'+f(nx-.008*Ln)+'" cy="'+f(ny+nh*.5)+'" rx="'+f(.012*Ln)+'" ry="'+f(.78*D)+'" fill="'+d+'" opacity=".55"/><circle cx="'+f(nx-.004*Ln)+'" cy="'+f(ny+nh*.5)+'" r="'+f(.07*D)+'" fill="'+w+'"/>';
+  gx=nx+nl*.55;o+='<rect x="'+f(gx-3)+'" y="'+f(ny+nh)+'" width="6" height="'+f(yb+.55*D-(ny+nh))+'" fill="'+d+'"/>';
+ }else{
+  /* near-side low wing */
+  o+='<path d="'+P([[xw,cy+.3*D],[xw+cw,cy+.34*D],[xw+cw+.05*Ln,cy+.26*D],[xw+cw*.6,cy+.22*D]])+'" fill="'+s+'" stroke="'+d+'" stroke-width="1.5"/>';
+  if(kind==="rear"){var ex=X(.71),el=.15*Ln,eh=C.eng*D,ey=yt+.02*D;
+   o+='<rect x="'+f(ex+el*.4)+'" y="'+f(ey+eh*.6)+'" width="'+f(el*.3)+'" height="'+f(.2*D)+'" fill="'+d+'"/>';
+   o+='<path d="M'+f(ex)+' '+f(ey)+' L'+f(ex+el)+' '+f(ey+eh*.12)+' L'+f(ex+el)+' '+f(ey+eh*.88)+' L'+f(ex)+' '+f(ey+eh)+' Q'+f(ex-.01*Ln)+' '+f(ey+eh/2)+' '+f(ex)+' '+f(ey)+'Z" fill="'+en+'" stroke="'+s+'" stroke-width="2"/><ellipse cx="'+f(ex)+'" cy="'+f(ey+eh/2)+'" rx="'+f(.12*eh)+'" ry="'+f(eh*.42)+'" fill="'+w+'"/>';
+  }else{var eh2=C.eng*D,ex2=xw-.1*Ln,el2=(kind==="wide"?.17:.15)*Ln,ey2=cy+.36*D;
+   o+='<path d="'+P([[ex2+el2*.45,ey2],[ex2+el2*.95,ey2],[xw+cw*.45,cy+.31*D],[xw+cw*.1,cy+.3*D]])+'" fill="'+d+'"/>';
+   o+='<path d="M'+f(ex2)+' '+f(ey2)+' L'+f(ex2+el2*.8)+' '+f(ey2+eh2*.06)+' L'+f(ex2+el2)+' '+f(ey2+eh2*.5)+' L'+f(ex2+el2*.8)+' '+f(ey2+eh2*.94)+' L'+f(ex2)+' '+f(ey2+eh2)+' Q'+f(ex2-.012*Ln)+' '+f(ey2+eh2/2)+' '+f(ex2)+' '+f(ey2)+'Z" fill="'+en+'" stroke="'+s+'" stroke-width="2"/><ellipse cx="'+f(ex2)+'" cy="'+f(ey2+eh2/2)+'" rx="'+f(.11*eh2)+'" ry="'+f(eh2*.44)+'" fill="'+w+'"/>';
+  }
+  gx=xw+cw*.75;o+='<rect x="'+f(gx-3)+'" y="'+f(yb-.1*D)+'" width="6" height="'+f(.65*D)+'" fill="'+d+'"/>';
  }
- var fp2="M30 156 Q36 120 120 114 L720 110 Q770 108 800 56 L846 36 L870 40 L860 150 Q850 176 790 180 L120 186 Q40 184 30 156Z";
- var tf=wide?' transform="translate(0 150) scale(1 1.2) translate(0 -150)"':"";
- var eng=kind==="rear"?'<path d="M690 128 L700 140 L720 140 L712 128Z" fill="'+d+'"/><rect x="630" y="106" width="120" height="30" rx="14" fill="'+en+'" stroke="'+s+'" stroke-width="3"/><rect x="726" y="109" width="18" height="24" rx="5" fill="'+d+'"/>'
-   :wide?'<rect x="340" y="176" width="150" height="50" rx="22" fill="'+en+'" stroke="'+s+'" stroke-width="3"/><rect x="460" y="181" width="26" height="40" rx="8" fill="'+d+'"/>'
-   :'<rect x="360" y="172" width="120" height="40" rx="18" fill="'+en+'" stroke="'+s+'" stroke-width="3"/><rect x="456" y="176" width="24" height="32" rx="6" fill="'+d+'"/>';
- var stab=kind==="rear"?'<path d="M836 40 L900 32 L900 44 L846 50Z" fill="'+(L.t||s)+'" stroke="'+s+'" stroke-width="2"/>':'<path d="M772 140 L866 128 L874 138 L782 150Z" fill="'+s+'"/>';
- return'<svg viewBox="0 0 900 270"><defs><clipPath id="'+id+'"><path d="'+fp2+'"/></clipPath></defs><g'+tf+'><path d="'+fp2+'" fill="'+g+'"/>'+
-  '<g clip-path="url(#'+id+')">'+(L.b?'<rect x="0" y="166" width="900" height="40" fill="'+L.b+'"/>':'')+(L.c?'<rect x="0" y="142" width="900" height="6" fill="'+L.c+'"/>':'')+
-  '<path d="M738 112 L800 56 L846 36 L870 40 L862 150 L770 150Z" fill="'+tl+'"/>'+(L.s?'<path d="M780 112 L840 40 L856 40 L798 112Z" fill="'+L.s+'"/>':'')+'</g>'+
-  '<path d="'+fp2+'" fill="none" stroke="'+s+'" stroke-width="3"/><path d="M70 132 Q90 116 122 118 L120 138 L74 140Z" fill="#3a3d44"/>'+win+
-  '<rect x="160" y="150" width="34" height="34" rx="3" fill="none" stroke="'+s+'" stroke-width="3"/><rect x="620" y="150" width="30" height="34" rx="3" fill="none" stroke="'+s+'" stroke-width="3"/></g>'+
-  '<path d="M330 '+(wide?170:164)+' L560 150 L600 170 L400 '+(wide?184:178)+'Z" fill="'+s+'"/>'+eng+stab+
-  '<rect x="420" y="'+(wide?196:186)+'" width="8" height="'+(wide?38:36)+'" fill="'+d+'"/><circle cx="424" cy="'+(wide?238:228)+'" r="12" fill="#55585e"/><circle cx="130" cy="'+(wide?232:220)+'" r="9" fill="#55585e"/><rect x="127" y="186" width="6" height="'+(wide?40:28)+'" fill="'+d+'"/></svg>';
+ o+='<circle cx="'+f(gx)+'" cy="'+f(yb+.58*D)+'" r="'+f(.16*D)+'" fill="'+w+'"/>';
+ var nxg=X(.09);o+='<rect x="'+f(nxg-2.5)+'" y="'+f(yb-.05*D)+'" width="5" height="'+f(.55*D)+'" fill="'+d+'"/><circle cx="'+f(nxg)+'" cy="'+f(yb+.58*D)+'" r="'+f(.12*D)+'" fill="'+w+'"/>';
+ return o+'</svg>';
 }
 function renderList(){
  $("lClock").textContent=S.homeName.toUpperCase()+" · "+clock();
