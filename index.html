@@ -209,7 +209,7 @@ var HELI=/^(EC|AS3|AS5|AS6|H60|S76|AW|A139|A109|R22|R44|R66|B06|B407|B412|B429|B
 
 /* ================= Settings ================= */
 var VIEWS=[["board","Board"],["list","Overhead"],["radar","Radar"],["runway","Runway"]];
-var DEF={homeName:"Brisbane",homeLat:-27.4698,homeLon:153.0251,ap:PRESETS[0],radius:30,rotate:30,units:"metric",views:{board:1,list:1,radar:1,runway:1},relay:"https://skyframe.liam-p-wylie.workers.dev"};
+var DEF={homeName:"Brisbane",homeLat:-27.4698,homeLon:153.0251,ap:PRESETS[0],radius:30,rotate:30,units:"metric",views:{board:1,list:1,radar:1,runway:1},relay:"https://skyframe.frame-apps.workers.dev"};
 var S=load("skyframe.settings",DEF);
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));if(v){for(var p in d)if(!(p in v))v[p]=d[p];return v}}catch(e){}return JSON.parse(JSON.stringify(d))}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
