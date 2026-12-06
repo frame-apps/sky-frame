@@ -6,7 +6,7 @@
 // Deploy once by pasting this file into the Cloudflare Worker editor.
 
 const PAGE_URL = "https://frame-apps.github.io/sky-frame/";
-const ALLOWED = ["api.airplanes.live", "api.adsb.lol", "opendata.adsb.fi", "api.adsbdb.com"];
+const ALLOWED = ["api.adsb.lol", "opendata.adsb.fi", "api.adsbdb.com", "opensky-network.org"];
 
 // Recent answers kept in memory (the Cache API does nothing on workers.dev addresses).
 const MEM = new Map();
@@ -19,7 +19,7 @@ function cors(extra) {
   return h;
 }
 
-async function relay(request, url) {
+async function relay(request, url, env) {
   if (request.method === "OPTIONS") return new Response(null, { headers: cors() });
   let target;
   try { target = new URL(url.searchParams.get("u") || ""); } catch (e) {
@@ -28,6 +28,7 @@ async function relay(request, url) {
   if (target.protocol !== "https:" || !ALLOWED.includes(target.hostname)) {
     return new Response("Not an allowed flight data service", { status: 403, headers: cors() });
   }
+  if (target.hostname === "opensky-network.org") return opensky(target, env || {});
   const isGet = request.method !== "POST";
   // Share answers between all screens for a few seconds so the free services see far fewer requests.
   const ttl = target.hostname === "api.adsbdb.com" ? 21600 : 8;
@@ -57,6 +58,62 @@ async function relay(request, url) {
   }
 }
 
+// ---------- OpenSky Network (fallback source) ----------
+// Signs in with the client credentials stored as Worker secrets OPENSKY_CLIENT_ID / OPENSKY_CLIENT_SECRET,
+// fetches the state vectors for the requested box, and returns them in the same shape as adsb.lol (ft, kt, ft/min).
+// Answers are shared for 30 s so a registered account's 4,000 daily credits last all day.
+const TOKEN_URL = "https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token";
+let osToken = null, osTokenExp = 0;
+
+async function osAuth(env) {
+  if (osToken && Date.now() < osTokenExp - 60000) return osToken;
+  const body = "grant_type=client_credentials&client_id=" + encodeURIComponent(env.OPENSKY_CLIENT_ID) +
+               "&client_secret=" + encodeURIComponent(env.OPENSKY_CLIENT_SECRET);
+  const r = await fetch(TOKEN_URL, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body });
+  if (!r.ok) throw new Error("OpenSky sign-in failed (" + r.status + ")");
+  const j = await r.json();
+  osToken = j.access_token; osTokenExp = Date.now() + (j.expires_in || 1800) * 1000;
+  return osToken;
+}
+
+async function opensky(target, env) {
+  const k = target.toString(), now = Date.now(), m = MEM.get(k);
+  if (m && now - m.t < 30000) {
+    return new Response(m.body, { status: m.status, headers: cors({ "Content-Type": "application/json", "X-Relay-Cache": "hit" }) });
+  }
+  if (!env.OPENSKY_CLIENT_ID || !env.OPENSKY_CLIENT_SECRET) {
+    return new Response('{"error":"OpenSky not set up"}', { status: 503, headers: cors({ "Content-Type": "application/json" }) });
+  }
+  let status = 502, body = '{"error":"OpenSky unreachable"}';
+  try {
+    const tok = await osAuth(env);
+    const r = await fetch(k, { headers: { Authorization: "Bearer " + tok, "User-Agent": "SkyFrame/1.1 (personal wall display)" } });
+    status = r.status;
+    if (r.status === 401) osToken = null;
+    if (r.ok) {
+      const j = await r.json();
+      const ac = (j.states || []).filter(function (s) { return s[5] != null && s[6] != null; }).map(function (s) {
+        return {
+          hex: s[0], flight: (s[1] || "").trim(), lat: s[6], lon: s[5],
+          alt_baro: s[8] ? "ground" : (s[7] != null ? Math.round(s[7] * 3.28084) : null),
+          alt_geom: s[13] != null ? Math.round(s[13] * 3.28084) : null,
+          gs: s[9] != null ? Math.round(s[9] * 1.94384) : 0,
+          track: s[10] != null ? s[10] : 0,
+          baro_rate: s[11] != null ? Math.round(s[11] * 196.85) : 0,
+          src: "opensky"
+        };
+      });
+      body = JSON.stringify({ ac: ac, now: (j.time || 0) * 1000 });
+    } else {
+      body = JSON.stringify({ error: "OpenSky answered " + r.status });
+    }
+  } catch (e) {
+    body = JSON.stringify({ error: String(e.message || e) });
+  }
+  MEM.set(k, { t: now, body: body, status: status });   // failures are also held for 30 s, so we never hammer OpenSky
+  return new Response(body, { status: status, headers: cors({ "Content-Type": "application/json", "X-Relay-Cache": "miss" }) });
+}
+
 async function page() {
   try {
     const r = await fetch(PAGE_URL, { cf: { cacheTtl: 300, cacheEverything: true } });
@@ -76,9 +133,9 @@ async function page() {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/relay") return relay(request, url);
+    if (url.pathname === "/relay") return relay(request, url, env);
     return page();
   }
 };
