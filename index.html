@@ -207,7 +207,7 @@ body.awake #helpBtn{opacity:1}
    <p style="margin-top:9px">Use <b>Use this tablet's location</b> for home, pick an airport from the list, and <b>Full screen + keep awake</b> once after opening. Settings are saved on the tablet.</p>
   </section>
   <section><h3>Where the data comes from</h3>
-   <p>Positions come live from free community receiver networks (airplanes.live, falling back to adsb.lol and adsb.fi) and refresh every <b>10 seconds</b>. Routes come from adsb.lol and adsbdb; photos from airport-data.com.</p>
+   <p>Positions come live from the free adsb.lol community receiver network (adsb.fi as a backup) and refresh every <b>10 seconds</b>. Routes come from adsb.lol and adsbdb; photos from airport-data.com.</p>
    <p>Coverage depends on volunteers' receivers, so small aircraft, routes or photos can be missing or wrong. Not for navigation.</p>
   </section>
   <section><h3>On the tablet</h3>
@@ -256,7 +256,7 @@ body.awake #helpBtn{opacity:1}
    <div><button class="btn" id="sSave" type="button">Save</button><button class="btn ghost" id="sCancel" type="button">Cancel</button></div>
    <button class="btn ghost" id="sFull" type="button">Full screen + keep awake</button>
   </div>
-  <p class="note" style="margin-top:12px">Data: airplanes.live / adsb.lol (live positions), adsb.lol &amp; adsbdb (routes). Community feeds — coverage, routes and positions can be missing or wrong. Not for navigation.</p>
+  <p class="note" style="margin-top:12px">Data: adsb.lol / adsb.fi (live positions), adsb.lol &amp; adsbdb (routes). Community feeds — coverage, routes and positions can be missing or wrong. Not for navigation.</p>
  </div>
 </div>
 
@@ -311,7 +311,6 @@ function typeName(t){return TYPES[t]||t||""}
 
 /* ================= Data ================= */
 var SOURCES=[
- function(lat,lon,nm){return"https://api.airplanes.live/v2/point/"+lat.toFixed(4)+"/"+lon.toFixed(4)+"/"+nm},
  function(lat,lon,nm){return"https://api.adsb.lol/v2/lat/"+lat.toFixed(4)+"/lon/"+lon.toFixed(4)+"/dist/"+nm},
  function(lat,lon,nm){return"https://opendata.adsb.fi/api/v2/lat/"+lat.toFixed(4)+"/lon/"+lon.toFixed(4)+"/dist/"+nm}
 ];
