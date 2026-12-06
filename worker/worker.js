@@ -8,6 +8,9 @@
 const PAGE_URL = "https://frame-apps.github.io/sky-frame/";
 const ALLOWED = ["api.airplanes.live", "api.adsb.lol", "opendata.adsb.fi", "api.adsbdb.com"];
 
+// Recent answers kept in memory (the Cache API does nothing on workers.dev addresses).
+const MEM = new Map();
+
 function cors(extra) {
   const h = new Headers(extra || {});
   h.set("Access-Control-Allow-Origin", "*");
@@ -25,16 +28,29 @@ async function relay(request, url) {
   if (target.protocol !== "https:" || !ALLOWED.includes(target.hostname)) {
     return new Response("Not an allowed flight data service", { status: 403, headers: cors() });
   }
+  const isGet = request.method !== "POST";
+  // Share answers between all screens for a few seconds so the free services see far fewer requests.
+  const ttl = target.hostname === "api.adsbdb.com" ? 21600 : 8;
+  const k = target.toString(), now = Date.now();
+  if (isGet) {
+    const m = MEM.get(k);
+    if (m && now - m.t < ttl * 1000) return new Response(m.body, { status: 200, headers: cors({ "Content-Type": "application/json", "X-Relay-Cache": "hit" }) });
+  }
   const init = {
-    method: request.method === "POST" ? "POST" : "GET",
-    headers: { "Content-Type": "application/json", "User-Agent": "SkyFrame/1.0 (personal wall display)" }
+    method: isGet ? "GET" : "POST",
+    headers: { "Content-Type": "application/json", "User-Agent": "SkyFrame/1.1 (personal wall display)" }
   };
-  if (init.method === "POST") init.body = await request.text();
+  if (!isGet) init.body = await request.text();
   try {
     const r = await fetch(target.toString(), init);
-    return new Response(r.body, {
+    const body = await r.arrayBuffer();
+    if (isGet && r.ok) {
+      if (MEM.size > 300) MEM.clear();
+      MEM.set(k, { t: now, body: body });
+    }
+    return new Response(body, {
       status: r.status,
-      headers: cors({ "Content-Type": "application/json", "Cache-Control": "no-store" })
+      headers: cors({ "Content-Type": "application/json", "Cache-Control": "no-store", "X-Relay-Cache": "miss" })
     });
   } catch (e) {
     return new Response("Upstream unreachable", { status: 502, headers: cors() });

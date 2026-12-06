@@ -336,10 +336,10 @@ function getJSON(url,opt){
 function fetchArea(lat,lon,km){
  var nm=Math.min(250,Math.ceil(km/1.852)+1),order=[];
  for(var p=0;p<PROXIES.length;p++)for(var i=0;i<SOURCES.length;i++)order.push([(proxyIdx+p)%PROXIES.length,(srcIdx+i)%SOURCES.length]);
- var n=0;
+ var n=0,answered=false;
  function go(){var pi=order[n][0],si=order[n][1],u=SOURCES[si](lat,lon,nm),P=PROXIES[pi],label=host(u)+(P?" via relay "+host(P("x")):" direct");
   return raw(P?P(u):u).then(function(j){if(!j||!(j.ac||j.aircraft))throw new Error("unexpected reply");proxyIdx=pi;srcIdx=si;note(label,"OK ("+(j.ac||j.aircraft).length+" aircraft)");return norm(j.ac||j.aircraft,lat,lon)})
-  .catch(function(e){note(label,e.message);n++;if(n<order.length)return go();throw e})}
+  .catch(function(e){note(label,e.message);if(/^HTTP/.test(e.message))answered=true;n++;while(n<order.length&&answered&&!PROXIES[order[n][0]])n++;if(n<order.length)return go();throw e})}
  return go();
 }
 function norm(list,lat,lon){
@@ -395,16 +395,20 @@ function demoData(lat,lon){
 }
 
 var HOME=[],AIRPORT=[],lastOk=0;
+/* Poll every 10 s; if the services refuse (rate limits), back off up to 2 minutes so we don't make it worse. */
+var pollDelay=10000,pollT;
 function poll(){
- var f=DEMO?demoData:fetchArea;
- f(S.homeLat,S.homeLon,S.radius).then(function(h){HOME=h;lastOk=Date.now();lookupRoutes(h.slice(0,25));
+ clearTimeout(pollT);var f=DEMO?demoData:fetchArea,ok=false;
+ f(S.homeLat,S.homeLon,S.radius).then(function(h){HOME=h;lastOk=Date.now();ok=true;lookupRoutes(h.slice(0,25));
   var sep=dist(S.homeLat,S.homeLon,S.ap.lat,S.ap.lon);
   if(sep<S.radius-8){AIRPORT=norm(rawFrom(h),S.ap.lat,S.ap.lon);return}
   return new Promise(function(r){setTimeout(r,1200)}).then(function(){return f(S.ap.lat,S.ap.lon,10)}).then(function(a){AIRPORT=a;lookupRoutes(a.slice(0,15))});
- }).catch(function(){}).then(function(){status();render()});
+ }).catch(function(){}).then(function(){
+  pollDelay=ok?10000:Math.min(120000,pollDelay*2);
+  status();render();pollT=setTimeout(poll,DEMO?8000:pollDelay)});
 }
 function rawFrom(list){return list.map(function(a){return{hex:a.hex,flight:a.cs,r:a.reg,t:a.type,lat:a.lat,lon:a.lon,alt_baro:a.gnd?"ground":a.alt,gs:a.gs,track:a.trk,baro_rate:a.vr}})}
-function status(){var s=$("status");if(Date.now()-lastOk>45000){s.textContent=(lastOk?"Live data paused — retrying…":"Can't load flight data")+"  ·  tap for details";s.style.display="block"}else s.style.display="none"}
+function status(){var s=$("status");if(Date.now()-lastOk>45000){var busy=LOG.length&&/HTTP (403|429)/.test(LOG[0]);s.textContent=(busy?"Flight data services are busy — retrying in "+Math.round(pollDelay/1000)+" s":lastOk?"Live data paused — retrying…":"Can't load flight data")+"  ·  tap for details";s.style.display="block"}else s.style.display="none"}
 function diag(){
  var ua=navigator.userAgent,cv=(/Chrome\/(\d+)/.exec(ua)||[])[1];
  $("dInfo").textContent="Page opened from: "+location.protocol.replace(":","")+(location.protocol==="file:"?" (a file on the tablet)":"")+"\nBrowser: "+(cv?"Chrome "+cv:ua.slice(0,80))+"\nOnline: "+(navigator.onLine?"yes":"no")+"\nWorking route: "+(lastOk?host(SOURCES[srcIdx](0,0,1))+(PROXIES[proxyIdx]?" via relay":" direct"):"none yet")+"\n\nRecent attempts:\n"+(LOG.join("\n")||"(none yet)");
@@ -602,7 +606,7 @@ $("sSave").onclick=function(){
 $("sFull").onclick=function(){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;try{f&&f.call(d)}catch(e){}keepAwake();$("settings").className=""};
 
 setInterval(function(){var c=clock();["bClock","lClock","rClock","wClock"].forEach(function(id){var e=$(id);if(e)e.textContent=e.textContent.replace(/\d\d:\d\d/,c)})},10000);
-poll();setInterval(poll,DEMO?8000:10000);resetRotate();render();
+poll();resetRotate();render();
 /* Self-update: reload once a night (around 3am) to pick up new versions pushed to GitHub. */
 var started=Date.now();setInterval(function(){var d=new Date();if(d.getHours()===3&&Date.now()-started>2*3600e3&&navigator.onLine)location.reload()},10*60*1000);
 })();
