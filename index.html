@@ -207,7 +207,7 @@ body.awake #helpBtn{opacity:1}
    <p style="margin-top:9px">Use <b>Use this tablet's location</b> for home, pick an airport from the list, and <b>Full screen + keep awake</b> once after opening. Settings are saved on the tablet.</p>
   </section>
   <section><h3>Where the data comes from</h3>
-   <p>Positions come live from the free adsb.lol community receiver network, with OpenSky Network (every 30 s) and adsb.fi as backups and refresh every <b>10 seconds</b>. Routes come from adsb.lol and adsbdb; photos from airport-data.com.</p>
+   <p>Positions come live from the free adsb.lol community receiver network (adsb.fi as a backup) and refresh every <b>10 seconds</b>. Routes come from adsb.lol and adsbdb; photos from airport-data.com.</p>
    <p>Coverage depends on volunteers' receivers, so small aircraft, routes or photos can be missing or wrong. Not for navigation.</p>
   </section>
   <section><h3>On the tablet</h3>
@@ -256,7 +256,7 @@ body.awake #helpBtn{opacity:1}
    <div><button class="btn" id="sSave" type="button">Save</button><button class="btn ghost" id="sCancel" type="button">Cancel</button></div>
    <button class="btn ghost" id="sFull" type="button">Full screen + keep awake</button>
   </div>
-  <p class="note" style="margin-top:12px">Data: adsb.lol / OpenSky / adsb.fi (live positions), adsb.lol &amp; adsbdb (routes). Community feeds — coverage, routes and positions can be missing or wrong. Not for navigation.</p>
+  <p class="note" style="margin-top:12px">Data: adsb.lol / adsb.fi (live positions), adsb.lol &amp; adsbdb (routes). Community feeds — coverage, routes and positions can be missing or wrong. Not for navigation.</p>
  </div>
 </div>
 
@@ -312,9 +312,6 @@ function typeName(t){return TYPES[t]||t||""}
 /* ================= Data ================= */
 var SOURCES=[
  function(lat,lon,nm){return"https://api.adsb.lol/v2/lat/"+lat.toFixed(4)+"/lon/"+lon.toFixed(4)+"/dist/"+nm},
- /* OpenSky (signed in by the relay, which converts its answer to the same format). Box rounded so screens share answers. */
- function(lat,lon,nm){var km=nm*1.852,dl=km/111,dn=km/(111*Math.cos(rad(lat)));
-  return"https://opensky-network.org/api/states/all?lamin="+(lat-dl).toFixed(2)+"&lamax="+(lat+dl).toFixed(2)+"&lomin="+(lon-dn).toFixed(2)+"&lomax="+(lon+dn).toFixed(2)},
  function(lat,lon,nm){return"https://opendata.adsb.fi/api/v2/lat/"+lat.toFixed(4)+"/lon/"+lon.toFixed(4)+"/dist/"+nm}
 ];
 var srcIdx=0;

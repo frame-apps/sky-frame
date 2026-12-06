@@ -20,7 +20,7 @@ The tablet opens the Worker address and reloads itself around 3am each night, so
 
 ## Data sources
 
-- Live positions: [adsb.lol](https://api.adsb.lol/docs), with [adsb.fi](https://github.com/adsbfi/opendata) as a backup (airplanes.live dropped in Dec 2026: it now points free users to paid API plans)
+- Live positions: [adsb.lol](https://api.adsb.lol/docs), with [adsb.fi](https://github.com/adsbfi/opendata) as a backup (airplanes.live dropped in Dec 2026: it now points free users to paid API plans. OpenSky was tried but blocks requests from Cloudflare, so the Worker's OpenSky code is dormant)
 - Routes: adsb.lol route lookup, falling back to [adsbdb](https://www.adsbdb.com)
 
 These are free community feeds for non-commercial use, so coverage and routes can be missing or wrong. Not for navigation.
