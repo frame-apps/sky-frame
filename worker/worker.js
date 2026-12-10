@@ -39,7 +39,7 @@ async function relay(request, url, env) {
   }
   const init = {
     method: isGet ? "GET" : "POST",
-    headers: { "Content-Type": "application/json", "User-Agent": "SkyFrame/1.1 (personal wall display)" }
+    headers: { "Content-Type": "application/json", "User-Agent": "SkyFrame/1.2 (personal wall display; +https://github.com/frame-apps/sky-frame)" }
   };
   if (!isGet) init.body = await request.text();
   try {
@@ -87,7 +87,7 @@ async function opensky(target, env) {
   let status = 502, body = '{"error":"OpenSky unreachable"}';
   try {
     const tok = await osAuth(env);
-    const r = await fetch(k, { headers: { Authorization: "Bearer " + tok, "User-Agent": "SkyFrame/1.1 (personal wall display)" } });
+    const r = await fetch(k, { headers: { Authorization: "Bearer " + tok, "User-Agent": "SkyFrame/1.2 (personal wall display; +https://github.com/frame-apps/sky-frame)" } });
     status = r.status;
     if (r.status === 401) osToken = null;
     if (r.ok) {
