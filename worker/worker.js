@@ -6,7 +6,7 @@
 // Deploy once by pasting this file into the Cloudflare Worker editor.
 
 const PAGE_URL = "https://frame-apps.github.io/sky-frame/";
-const ALLOWED = ["api.adsb.lol", "opendata.adsb.fi", "api.adsbdb.com", "opensky-network.org"];
+const ALLOWED = ["api.adsb.lol", "opendata.adsb.fi", "api.adsbdb.com", "api.planespotters.net", "opensky-network.org"];
 
 // Recent answers kept in memory (the Cache API does nothing on workers.dev addresses).
 const MEM = new Map();

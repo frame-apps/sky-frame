@@ -207,7 +207,7 @@ body.awake #helpBtn{opacity:1}
    <p style="margin-top:9px">Use <b>Use this tablet's location</b> for home, pick an airport from the list, and <b>Full screen + keep awake</b> once after opening. Settings are saved on the tablet.</p>
   </section>
   <section><h3>Where the data comes from</h3>
-   <p>Positions come live from the free adsb.lol community receiver network (adsb.fi as a backup) and refresh every <b>10 seconds</b>. Routes come from adsb.lol and adsbdb; photos from airport-data.com.</p>
+   <p>Positions come live from the free adsb.lol community receiver network (adsb.fi as a backup) and refresh every <b>10 seconds</b>. Routes come from adsb.lol and adsbdb; photos from Planespotters.net (photographer credited) or airport-data.com.</p>
    <p>Coverage depends on volunteers' receivers, so small aircraft, routes or photos can be missing or wrong. Not for navigation.</p>
   </section>
   <section><h3>On the tablet</h3>
@@ -433,16 +433,26 @@ var INFO=load("skyframe.acinfo",{}),infoPending={};
 function lookupInfo(list){if(DEMO)return;var n=0;
  list.forEach(function(a){if(n>=6||(a.type&&a.reg)||!a.hex||INFO[a.hex]||infoPending[a.hex])return;n++;infoPending[a.hex]=1;
   getJSON("https://api.adsbdb.com/v0/aircraft/"+encodeURIComponent(a.hex)).then(function(j){var ac=j&&j.response&&j.response.aircraft;
-   INFO[a.hex]=ac?{t:ac.icao_type||"",r:ac.registration||""}:{t:"",r:""};if(ac&&PHOTOS[a.hex]===undefined)PHOTOS[a.hex]=ac.url_photo||ac.url_photo_thumbnail||"";
+   INFO[a.hex]=ac?{t:ac.icao_type||"",r:ac.registration||""}:{t:"",r:""};
    var k=Object.keys(INFO);if(k.length>500)k.slice(0,100).forEach(function(x){delete INFO[x]});save("skyframe.acinfo",INFO)})
   .catch(function(){INFO[a.hex]={t:"",r:""}}).then(function(){delete infoPending[a.hex]})})}
+/* Photos: Planespotters.net first (photographer credited, as its API asks), airport-data.com via adsbdb as the fallback. */
+var CREDIT={};
+function adsbdbPhoto(a){return getJSON("https://api.adsbdb.com/v0/aircraft/"+encodeURIComponent(a.hex)).then(function(j){var ac=j&&j.response&&j.response.aircraft;
+ var u=(ac&&(ac.url_photo||ac.url_photo_thumbnail))||"";if(u)CREDIT[a.hex]="Photo: airport-data.com";return u})}
 function photoFor(a){if(DEMO||!a.hex)return null;var p=PHOTOS[a.hex];
- if(p===undefined){PHOTOS[a.hex]=null;getJSON("https://api.adsbdb.com/v0/aircraft/"+encodeURIComponent(a.hex)).then(function(j){var ac=j&&j.response&&j.response.aircraft;PHOTOS[a.hex]=(ac&&(ac.url_photo||ac.url_photo_thumbnail))||"";if(PHOTOS[a.hex])render()}).catch(function(){PHOTOS[a.hex]=""});return null}
+ if(p===undefined){PHOTOS[a.hex]=null;
+  var q=a.reg?"reg/"+encodeURIComponent(a.reg):"hex/"+encodeURIComponent(a.hex);
+  getJSON("https://api.planespotters.net/pub/photos/"+q).then(function(j){var ph=j&&j.photos&&j.photos[0];if(!ph)throw 0;
+    var u=(ph.thumbnail_large&&ph.thumbnail_large.src)||(ph.thumbnail&&ph.thumbnail.src);if(!u)throw 0;
+    CREDIT[a.hex]="Photo: "+(ph.photographer||"unknown")+" / planespotters.net";return u})
+  .catch(function(){return adsbdbPhoto(a)})
+  .then(function(u){PHOTOS[a.hex]=u||"";if(u)render()},function(){PHOTOS[a.hex]=""});return null}
  return p||null}
 function showPhoto(a){var url=photoFor(a),pa=$("planeArt");if(!url||!pa)return;var im=photoEls[a.hex];
  if(!im){var k=Object.keys(photoEls);if(k.length>20)delete photoEls[k[0]];im=new Image();im.className="photo";im.alt="";im.referrerPolicy="no-referrer";
   im.onerror=function(){PHOTOS[a.hex]="";delete photoEls[a.hex];render()};im.onload=function(){render()};im.src=url;photoEls[a.hex]=im}
- if(!im.complete||!im.naturalWidth)return;pa.innerHTML="";pa.appendChild(im);var c=document.createElement("span");c.className="credit";c.textContent="Photo: airport-data.com";pa.appendChild(c)}
+ if(!im.complete||!im.naturalWidth)return;pa.innerHTML="";pa.appendChild(im);var c=document.createElement("span");c.className="credit";c.textContent=CREDIT[a.hex]||"";pa.appendChild(c)}
 function pickFeature(){var best=null;for(var i=0;i<HOME.length;i++){var a=HOME[i];if(a.gnd||!a.cs)continue;if(!best)best=a;if(routeOf(a.cs)){if(a.d<best.d*1.6)best=a;break}}return best}
 function renderBoard(){
  $("bTitle").textContent="The sky over "+S.homeName;$("bClock").textContent="Live "+clock();
