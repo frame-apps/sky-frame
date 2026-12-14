@@ -338,7 +338,14 @@ var PRESETS=[
  {code:"CNS",name:"Cairns",lat:-16.8858,lon:145.7553,rwy:152},
  {code:"TSV",name:"Townsville",lat:-19.2525,lon:146.7653,rwy:12},
  {code:"HBA",name:"Hobart",lat:-42.8361,lon:147.5100,rwy:132},
- {code:"DRW",name:"Darwin",lat:-12.4147,lon:130.8767,rwy:121}
+ {code:"DRW",name:"Darwin",lat:-12.4147,lon:130.8767,rwy:121},
+ {code:"LST",name:"Launceston",lat:-41.5453,lon:147.2142,rwy:155},
+ {code:"DPO",name:"Devonport",lat:-41.1697,lon:146.4300,rwy:70},
+ {code:"BNK",name:"Ballina Byron",lat:-28.8339,lon:153.5625,rwy:70},
+ {code:"NTL",name:"Newcastle",lat:-32.7950,lon:151.8344,rwy:130},
+ {code:"ROK",name:"Rockhampton",lat:-23.3819,lon:150.4753,rwy:160},
+ {code:"MKY",name:"Mackay",lat:-21.1717,lon:149.1797,rwy:150},
+ {code:"AVV",name:"Avalon",lat:-38.0394,lon:144.4694,rwy:190}
 ];
 var AIRLINES={QFA:["QF","Qantas"],QLK:["","QantasLink"],NWK:["","QantasLink"],VOZ:["VA","Virgin Australia"],JST:["JQ","Jetstar"],RXA:["ZL","Rex"],UTY:["QQ","Alliance Airlines"],FDA:["","Fly Pelican"],ANZ:["NZ","Air New Zealand"],SIA:["SQ","Singapore Airlines"],UAE:["EK","Emirates"],QTR:["QR","Qatar Airways"],ETD:["EY","Etihad"],CPA:["CX","Cathay Pacific"],ANA:["NH","ANA"],JAL:["JL","Japan Airlines"],DAL:["DL","Delta"],UAL:["UA","United"],AAL:["AA","American"],ACA:["AC","Air Canada"],FJI:["FJ","Fiji Airways"],ANG:["PX","Air Niugini"],ACI:["SB","Aircalin"],CES:["MU","China Eastern"],CSN:["CZ","China Southern"],CCA:["CA","Air China"],EVA:["BR","EVA Air"],MAS:["MH","Malaysia Airlines"],THA:["TG","Thai"],GIA:["GA","Garuda"],PAL:["PR","Philippine Airlines"],KAL:["KE","Korean Air"],VJC:["VJ","VietJet"],HVN:["VN","Vietnam Airlines"],AXM:["AK","AirAsia"],TGW:["TR","Scoot"],JSA:["3K","Jetstar Asia"],VAU:["","Virgin Australia Regional"],UPS:["5X","UPS"],FDX:["FX","FedEx"],TFX:["","Toll Aviation"],RFD:["","Royal Flying Doctor"],NWK2:["",""],RSCU:["","Rescue"],POL:["","Police"]};
 var TYPES={B738:"Boeing 737-800",B737:"Boeing 737-700",B38M:"Boeing 737 MAX 8",B39M:"Boeing 737 MAX 9",B788:"Boeing 787-8",B789:"Boeing 787-9",B78X:"Boeing 787-10",B77W:"Boeing 777-300ER",B772:"Boeing 777-200",B77L:"Boeing 777-200LR",B744:"Boeing 747-400",B748:"Boeing 747-8",B763:"Boeing 767-300",B712:"Boeing 717",A320:"Airbus A320",A20N:"Airbus A320neo",A321:"Airbus A321",A21N:"Airbus A321neo",A319:"Airbus A319",A332:"Airbus A330-200",A333:"Airbus A330-300",A339:"Airbus A330-900",A359:"Airbus A350-900",A35K:"Airbus A350-1000",A388:"Airbus A380",BCS3:"Airbus A220-300",E190:"Embraer E190",E195:"Embraer E195",E290:"Embraer E190-E2",F100:"Fokker 100",F70:"Fokker 70",DH8A:"Dash 8-100",DH8B:"Dash 8-200",DH8C:"Dash 8-300",DH8D:"De Havilland Dash 8-400",AT72:"ATR 72",AT76:"ATR 72-600",AT75:"ATR 72-500",SF34:"Saab 340",B350:"King Air 350",BE20:"King Air 200",PC12:"Pilatus PC-12",PC21:"Pilatus PC-21",PC24:"Pilatus PC-24",C208:"Cessna Caravan",C172:"Cessna 172",C182:"Cessna 182",SR22:"Cirrus SR22",P28A:"Piper Cherokee",DA40:"Diamond DA40",EC30:"Airbus H130",EC35:"Airbus H135",EC45:"Airbus H145",EC55:"Airbus H155",AS50:"Airbus AS350",AS65:"Dauphin",H60:"Black Hawk",S76:"Sikorsky S-76",AW39:"AW139",A139:"AW139",R44:"Robinson R44",R22:"Robinson R22",B06:"Bell 206",B412:"Bell 412",C130:"C-130 Hercules",C30J:"C-130J Hercules",C17:"C-17 Globemaster",P8:"P-8 Poseidon",GLEX:"Global Express",CL60:"Challenger 600",C56X:"Citation Excel",C68A:"Citation Latitude",LJ45:"Learjet 45",FA7X:"Falcon 7X",GLF6:"Gulfstream G650"};
@@ -837,7 +844,17 @@ function openSettings(){
 function fillAp(p){$("sApCode").value=p.code;$("sApName").value=p.name;$("sApLat").value=p.lat;$("sApLon").value=p.lon;$("sApRwy").value=p.rwy}
 $("sPreset").onchange=function(){if(this.value!=="")fillAp(PRESETS[+this.value])};
 $("sGeo").onclick=function(){var b=this;if(!navigator.geolocation){b.textContent="Location not available — type it in";return}b.textContent="Finding you…";
- navigator.geolocation.getCurrentPosition(function(p){$("sHomeLat").value=p.coords.latitude.toFixed(4);$("sHomeLon").value=p.coords.longitude.toFixed(4);b.textContent="Location found"},function(){b.textContent="Couldn't get location — type it in"},{timeout:15000})};
+ navigator.geolocation.getCurrentPosition(function(p){var la=p.coords.latitude,lo=p.coords.longitude;
+   $("sHomeLat").value=la.toFixed(4);$("sHomeLon").value=lo.toFixed(4);
+   /* nearest known airport for the Runway view */
+   var bi=0,bd=1e9;PRESETS.forEach(function(q,k){var d=dist(la,lo,q.lat,q.lon);if(d<bd){bd=d;bi=k}});
+   fillAp(PRESETS[bi]);$("sPreset").value=String(bi);
+   $("sHomeName").value="Near "+PRESETS[bi].name;b.textContent="Location found — looking up the place name…";
+   /* place name: free reverse-geocode service made for device locations; falls back to "Near <airport>" */
+   try{var x=new XMLHttpRequest();x.open("GET","https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+la.toFixed(4)+"&longitude="+lo.toFixed(4)+"&localityLanguage=en");x.timeout=8000;
+    x.onload=function(){try{var j=JSON.parse(x.responseText),n=j.locality||j.city||"";if(n&&!/^(unknown|)$/i.test(n)){$("sHomeName").value=n;b.textContent="Location found: "+n+" (nearest airport "+PRESETS[bi].code+") — tap Save"}else b.textContent="Location found (nearest airport "+PRESETS[bi].code+") — tap Save"}catch(e){b.textContent="Location found — tap Save"}};
+    x.onerror=x.ontimeout=function(){b.textContent="Location found (nearest airport "+PRESETS[bi].code+") — tap Save"};x.send()}catch(e){b.textContent="Location found — tap Save"}
+  },function(){b.textContent="Couldn't get location — type it in"},{timeout:15000})};
 $("dClose").onclick=function(e){e.stopPropagation();$("diag").className=""};$("dRetry").onclick=function(e){e.stopPropagation();$("dInfo").textContent="Trying…";poll();setTimeout(diag,12000)};
 $("sCancel").onclick=function(){$("settings").className=""};
 $("sSave").onclick=function(){
